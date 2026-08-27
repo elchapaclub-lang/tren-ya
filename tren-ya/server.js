@@ -1,0 +1,10 @@
+import express from 'express';
+import path from 'path';
+import { fileURLToPath } from 'url';
+const __dirname=path.dirname(fileURLToPath(import.meta.url));
+const app=express(); app.use(express.json()); app.use(express.static(path.join(__dirname,'public')));
+const BASE=process.env.SOFSE_API_BASE||'https://ariedro.dev/api-trenes';
+app.get('/api/*', async (req,res)=>{ try { const target=BASE+'/'+req.params[0]+(req.url.includes('?')?req.url.slice(req.url.indexOf('?')):''); const r=await fetch(target,{headers:{accept:'application/json'}}); res.status(r.status); const text=await r.text(); res.type(r.headers.get('content-type')||'application/json').send(text); } catch(e){res.status(502).json({error:'No se pudo consultar el servicio ferroviario',detail:e.message});}});
+const subscriptions=[];
+app.post('/api/push/subscribe',(req,res)=>{subscriptions.push(req.body);res.status(201).json({ok:true});});
+app.listen(process.env.PORT||3000,()=>console.log('Tren Ya en http://localhost:'+(process.env.PORT||3000)));
